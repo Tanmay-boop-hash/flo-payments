@@ -6,6 +6,7 @@ app.use(express.json());
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/wallet', require('./routes/wallet'));
+app.use('/api/transactions', require('./routes/transactions'));
 
 app.get('/health', (_, res) => res.json({ status: 'ok' }));
 
