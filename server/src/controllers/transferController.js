@@ -1,4 +1,16 @@
 const pool = require('../db');
+const { transition } = require('../utils/stateMachine');
+
+// Helper — update transaction state with validation
+const updateTxStatus = async (client, txId, currentStatus, nextStatus, failureReason = null) => {
+  transition(currentStatus, nextStatus); // throws if invalid
+  await client.query(
+    `UPDATE transactions 
+     SET status = $1, failure_reason = $2, updated_at = NOW()
+     WHERE id = $3`,
+    [nextStatus, failureReason, txId]
+  );
+};
 
 const transfer = async (req, res) => {
     const senderId = req.userId;
@@ -12,23 +24,9 @@ const transfer = async (req, res) => {
         return res.status(400).json({ error: 'Receiver email required' });
     }
 
-    const client = await pool.connect(); // grab a dedicated client for transaction
+    const client = await pool.connect();  // grab a dedicated client for transaction
 
     try {
-        // -- Check Idempotency key upfront --
-        if(idempotency_key) {
-            const existing = await client.query(
-                `SELECT id, status FROM transactions WHERE idempotency_key = $1`,
-                [idempotency_key]
-            );
-            if (existing.rows.length > 0) {
-                return res.status(200).json({
-                    message: 'Duplicate request - returning existing transaction', 
-                    transaction: existing.rows[0]
-                });
-            }
-        }
-
         // -- Find receiver --
         const receiverResult = await client.query(
             `SELECT id FROM users WHERE email = $1`, [receiver_email]
@@ -50,19 +48,21 @@ const transfer = async (req, res) => {
             [senderId, receiverId, amount, idempotency_key || null]
         );
         const transactionId = txResult.rows[0].id;
+        let currentStatus = 'INITIATED';
 
         // -- Begin atomic transfer -- 
+
+        // Move to PENDING
         await client.query('BEGIN');
+        await updateTxStatus(client, transactionId, currentStatus, 'PENDING');
+        currentStatus = 'PENDING';
 
         // Lock both wallet rows — order by user ID to prevent deadlocks
         // (if two transfers happen simultaneously between the same two users in opposite directions, always lock the lower ID first)
 
         const lockOrder = [senderId, receiverId].sort();
         await client.query(
-            `SELECT id, balance FROM wallets
-            WHERE user_id = ANY($1::uuid[])
-            FOR UPDATE`,
-            [lockOrder]
+            `SELECT id, balance FROM wallets WHERE user_id = ANY($1::uuid[]) FOR UPDATE`,[lockOrder]
         );
 
         // Fetch sender balance
@@ -73,14 +73,14 @@ const transfer = async (req, res) => {
 
         // Check sufficient balance
         if(senderBalance < amount) {
-            await client.query('ROLLBACK');
-            // Update transaction to FAILED
-            await pool.query(
-                `UPDATE transactions SET status = 'FAILED', failure_reason = $1, updated_at = NOW() WHERE id = $2`,
-                ['Insufficient balance', transactionId]
-            );
+            await updateTxStatus(client, transactionId, currentStatus, 'FAILED', 'Insufficient balance');
+            await client.query('COMMIT');
             return res.status(400).json({ error: 'Insufficient balance' });
         }
+
+        // Move to PROCESSING
+        await updateTxStatus(client, txId, currentStatus, 'PROCESSING');
+        currentStatus = 'PROCESSING';
 
         // Deduct from sender
         await client.query(
@@ -104,6 +104,8 @@ const transfer = async (req, res) => {
             `UPDATE transactions SET status = 'SUCCESS', updated_at = NOW() WHERE id = $1`, [transactionId]
         );
 
+        // Move to SUCCESS
+        await updateTxStatus(client, transactionId, currentStatus, 'SUCCESS');
         await client.query('COMMIT');
 
         res.status(200).json({
