@@ -143,16 +143,16 @@ POST /api/webhooks/bank          → receives settlement callbacks from mock ban
 ## Key engineering decisions
 
 * **Why `SELECT FOR UPDATE`?**
-Application-level balance checks aren't safe under concurrency. Two simultaneous transfers can both read the same balance before either write completes. Row-level locks force serialization at the DB layer — the second request blocks until the first commits.
+  - Application-level balance checks aren't safe under concurrency. Two simultaneous transfers can both read the same balance before either     write completes. Row-level locks force serialization at the DB layer — the second request blocks until the first commits.
 
 * **Why double-entry ledger alongside wallet balances?**
-The `balance` column in `wallets` is a performance cache. The ledger is the source of truth. If they ever disagree, the ledger wins. This is how every real financial system is built.
+  - The `balance` column in `wallets` is a performance cache. The ledger is the source of truth. If they ever disagree, the ledger wins.        This is how every real financial system is built.
 
 * **Why a separate mock bank server?**
-The async webhook pattern is the most realistic part of this project. Running the bank as a genuinely separate process (different port, HTTP calls between them) makes the distributed nature of payment systems tangible rather than simulated with a function call.
+  - The async webhook pattern is the most realistic part of this project. Running the bank as a genuinely separate process (different port,     HTTP calls between them) makes the distributed nature of payment systems tangible rather than simulated with a function call.
 
 * **Why not Next.js as a tech stack?**
-This is a client-side dashboard with no SEO requirements and no server-rendered pages. Next.js would add SSR complexity with zero benefit here. Stack choices should be justified by the problem, not defaults.
+  - This is a client-side dashboard with no SEO requirements and no server-rendered pages. Next.js would add SSR complexity with zero           benefit here. Stack choices should be justified by the problem, not defaults.
 
 ---
 
