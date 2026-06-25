@@ -3,7 +3,11 @@ require('dotenv').config();
 
 const app = express();
 const cors = require('cors');
-app.use(cors({ origin: 'http://localhost:5173' }));
+app.use(cors({ origin: [
+  'http://localhost:5173',
+  'https://flo-payments.vercel.app'
+  ] 
+}));
 app.use(express.json());
 
 app.use('/api/auth', require('./routes/auth'));
