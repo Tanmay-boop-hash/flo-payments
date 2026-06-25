@@ -6,7 +6,6 @@ const { transfer, getTransactionHistory } = require('../controllers/transferCont
 router.post('/transfer', authenticate, idempotency, transfer);
 router.get('/history', authenticate, getTransactionHistory);
 
-// add to routes/transactions.js temporarily
 router.get('/:id', authenticate, async (req, res) => {
   const { id } = req.params;
   const result = await require('../db').query(
