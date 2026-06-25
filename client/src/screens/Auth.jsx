@@ -39,9 +39,8 @@ export default function Auth({ onLogin }) {
         maxWidth: 400,
       }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{ fontSize: 32, marginBottom: 8 }}>₹</div>
-          <h1 style={{ fontSize: 22, fontWeight: 700 }}>PaySystem</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 13, marginTop: 4 }}>
+          <h1 style={{ fontSize: 32, fontWeight: 700 }}>₹ flo</h1>
+          <p style={{ color: 'var(--muted)', fontSize: 15, marginTop: 4 }}>
             {mode === 'login' ? 'Sign in to your account' : 'Create an account'}
           </p>
         </div>
@@ -89,7 +88,7 @@ export default function Auth({ onLogin }) {
           </button>
         </div>
 
-        <p style={{ textAlign: 'center', marginTop: 24, fontSize: 13, color: 'var(--muted)' }}>
+        <p style={{ textAlign: 'center', marginTop: 24, fontSize: 15, color: 'var(--muted)' }}>
           {mode === 'login' ? "Don't have an account? " : 'Already have one? '}
           <span
             onClick={() => { setMode(m => m === 'login' ? 'register' : 'login'); setError(''); }}

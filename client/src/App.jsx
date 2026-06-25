@@ -5,7 +5,7 @@ import History from './screens/History';
 
 export default function App() {
   const [screen, setScreen] = useState('auth');
-  const [user, setUser] = useState(null);
+  const [user, setUser]     = useState(null);
 
   useEffect(() => {
     const stored = localStorage.getItem('user');
@@ -32,57 +32,67 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh' }}>
-      <Nav
-        user={user}
-        screen={screen}
-        setScreen={setScreen}
-        onLogout={handleLogout}
-      />
-      <main style={{ maxWidth: 760, margin: '0 auto', padding: '32px 20px' }}>
-        {screen === 'dashboard' && <Dashboard />}
+      <Nav screen={screen} setScreen={setScreen} onLogout={handleLogout} />
+      <main style={{ maxWidth: 720, margin: '0 auto', padding: '40px 20px' }}>
+        {screen === 'dashboard' && <Dashboard user={user} />}
         {screen === 'history'   && <History />}
       </main>
     </div>
   );
 }
 
-function Nav({ user, screen, setScreen, onLogout }) {
+function Nav({ screen, setScreen, onLogout }) {
   return (
     <nav style={{
       borderBottom: '1px solid var(--border)',
-      padding: '0 32px',
+      padding: '0 40px',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      height: 56,
+      height: 68,
       background: 'var(--surface)',
     }}>
-      <span style={{ fontWeight: 700, fontSize: 16, color: 'var(--primary)' }}>
-        ₹ PaySystem
+      {/* Logo */}
+      <span style={{
+        fontWeight: 800,
+        fontSize: 32,
+        color: 'var(--primary)',
+        letterSpacing: '-0.5px',
+      }}>
+        ₹ flo
       </span>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+
+      {/* Nav tabs + logout */}
+      <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
         {['dashboard', 'history'].map(s => (
           <button
             key={s}
             onClick={() => setScreen(s)}
             style={{
-              background: screen === s ? 'var(--primary)' : 'transparent',
-              color: screen === s ? '#fff' : 'var(--muted)',
-              padding: '6px 14px',
+              background: screen === s ? 'rgba(99,102,241,0.15)' : 'transparent',
+              color: screen === s ? 'var(--primary)' : 'var(--muted)',
+              padding: '8px 18px',
+              fontSize: 15,
+              fontWeight: screen === s ? 600 : 400,
               textTransform: 'capitalize',
+              borderRadius: 8,
             }}
           >
             {s}
           </button>
         ))}
-        <span style={{ color: 'var(--muted)', fontSize: 13, marginLeft: 8 }}>
-          {user?.name}
-        </span>
+        <div style={{ width: 1, height: 20, background: 'var(--border)', margin: '0 8px' }} />
         <button
           onClick={onLogout}
-          style={{ background: 'transparent', color: 'var(--danger)', padding: '6px 14px' }}
+          style={{
+            background: 'transparent',
+            color: 'var(--muted)',
+            padding: '8px 14px',
+            fontSize: 14,
+            borderRadius: 8,
+          }}
         >
-          Logout
+          Sign out
         </button>
       </div>
     </nav>
