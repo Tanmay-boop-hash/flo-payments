@@ -4,8 +4,13 @@ const crypto = require('crypto');
 const app = express();
 app.use(express.json());
 
-const SHARED_SECRET = 'mock_bank_webhook_secret'; // both servers know this
-const MAIN_SERVER_WEBHOOK = 'http://localhost:3000/api/webhooks/bank';
+const SHARED_SECRET = process.env.WEBHOOK_SECRET || 'mock_bank_webhook_secret'; // both servers know this
+const MAIN_SERVER_WEBHOOK = process.env.MAIN_SERVER_WEBHOOK || 'http://localhost:3000/api/webhooks/bank';
+const PORT = process.env.PORT || 4000;
+
+app.get('/health', (_, res) => res.json({ status: 'ok' }));
+
+app.listen(PORT, () => console.log(`[Mock Bank] Running on port ${PORT}`));
 
 app.post('/debit', async (req, res) => {
   const { transaction_id, amount, user_id } = req.body;
