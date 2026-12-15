@@ -70,7 +70,7 @@ export default function Dashboard({ user }) {
           console.error('Transaction poll error:', err);
         }
 
-        if (attempts >= 10) {
+        if (attempts >= 75) {
           clearInterval(poll);
           setTxStatus({ type: 'failed', msg: 'No response from bank — check history', txId });
           setTimeout(() => setTxStatus(null), 5000);

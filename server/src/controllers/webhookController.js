@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const pool = require('../db');
 const { transition } = require('../utils/stateMachine');
 
-const SHARED_SECRET = 'mock_bank_webhook_secret';
+const SHARED_SECRET = process.env.WEBHOOK_SECRET || 'mock_bank_webhook_secret';
 
 const verifySignature = (payload, signature) => {
   const expected = crypto
